@@ -1,0 +1,1331 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>九九重阳，情暖秋日</title>
+    <style>
+        /* 基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            overflow: hidden;
+            touch-action: pan-x; /* 允许横向横向滑动，优化触摸体验 */
+            background-color: #f5f0e6;
+            /* 全局字体优化 */
+            font-family: 'Noto Serif SC', 'Source Han Serif CN', 'SimSun', serif;
+        }
+        
+        #container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent; /* 移除点击高亮 */
+        }
+        
+        /* 背景层 - 适配10个页面 */
+        #background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 1000%;
+            height: 100%;
+            background-image: url('https://p3-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/5042fdf229d341c796efd157d8310a2e.jpg~tplv-a9rns2rl98-24:720:720.png?rcl=20251028003623000A1D26D18C357056E6&rk3s=8e244e95&rrcfp=8a172a1a&x-expires=1762187783&x-signature=STFa5x%2BjfhabGAhMkCZ7JhK8Wd8%3D');
+            background-size: cover;
+            background-repeat: repeat-x;
+            will-change: transform;
+        }
+        
+        /* 内容层 - 10个页面宽度 */
+        #content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 1000%;
+            height: 100%;
+            display: flex;
+            flex-direction: row;
+            will-change: transform;
+        }
+        
+        /* 白鹤样式 - 初始在登场页中央 */
+        #crane {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 220px;
+            height: 165px;
+            background-image: url('https://p3-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/e133c40f263a4452bb233d91b1eb64ad.png~tplv-a9rns2rl98-24:720:720.png?rcl=20251028003623000A1D26D18C357056E6&rk3s=8e244e95&rrcfp=8a172a1a&x-expires=1762187783&x-signature=7vJmykh%2BkhBproRjyXG9FE%2BzVgg%3D');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            z-index: 10;
+            transform: translate(-50%, -50%);
+            cursor: pointer;
+            transition: all 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+            opacity: 0;
+            touch-action: manipulation; /* 优化触摸交互 */
+        }
+        
+        /* 白鹤在第一页的持续摇摆动画 */
+        #crane.floating {
+            animation: craneSwing 6s infinite ease-in-out;
+            opacity: 1;
+        }
+        
+        /* 白鹤飞向左上角的样式 */
+        #crane.fly-away {
+            top: 15%;
+            left: 15%;
+            width: 120px;
+            height: 80px;
+            transform: translate(0, 0) rotate(-15deg);
+            opacity: 1;
+            animation: craneFloat 4s infinite ease-in-out; /* 飞离后保持起伏动画 */
+        }
+        
+        /* 白鹤缓慢上下摇摆动画 */
+        @keyframes craneSwing {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            25% { transform: translate(-50%, -52%) rotate(2deg); }
+            50% { transform: translate(-50%, -50%) rotate(0deg); }
+            75% { transform: translate(-50%, -48%) rotate(-2deg); }
+            100% { transform: translate(-50%, -50%) rotate(0deg); }
+        }
+        
+        /* 白鹤飞离后上下起伏动画 */
+        @keyframes craneFloat {
+            0% { transform: translate(0, 0) rotate(-15deg); }
+            50% { transform: translate(0, -10px) rotate(-15deg); }
+            100% { transform: translate(0, 0) rotate(-15deg); }
+        }
+        
+        /* 第一页标题样式 - 保留原有书法字体 */
+        #crane-title {
+            position: absolute;
+            top: 30%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 36px;
+            color: #c82f00;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: opacity 1.5s ease;
+            z-index: 5;
+            /* 保留原有书法风格字体 */
+            font-family: 'Ma Shan Zheng', 'Noto Serif SC', cursive;
+        }
+        
+        #crane-title.visible {
+            opacity: 1;
+        }
+        
+        /* 区块样式 - 单个页面占比1/10 */
+        .section {
+            width: calc(100% / 10);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .section.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .section-content {
+            max-width: 80%;
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.12);
+        }
+        
+        /* 主要标题 - 使用瘦金体风格字体 */
+        .section-title {
+            font-size: 26px;
+            color: #c82f00;
+            margin-bottom: 22px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+            line-height: 1.6; /* 确保标题换行后行高合适 */
+            /* 瘦金体风格字体 - 细长优雅有筋骨 */
+            font-family: 'Noto Serif SC', 'Source Han Serif CN', 'SimSun', serif;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        
+        .section-text {
+            font-size: 16px;
+            color: #5d4037;
+            line-height: 2;
+            margin-bottom: 20px;
+            /* 普通文案保持原有字体设置不变 */
+            font-family: 'Noto Serif SC', 'Source Han Serif CN', serif;
+            font-weight: 500;
+        }
+        
+        .section-image {
+            width: 80%;
+            height: auto;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* 1. 白鹤登场页 */
+        #crane-intro {
+            background: linear-gradient(135deg, rgba(255, 248, 230, 0.6), rgba(255, 235, 205, 0.6));
+        }
+        
+        /* 2. 正式标题页 */
+        #formal-title {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 165, 0, 0.3));
+        }
+        
+        #formal-title .section-content {
+            padding: 45px 25px;
+        }
+        
+        #formal-title .section-title {
+            font-size: 34px;
+            margin-bottom: 35px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            line-height: 1.8; /* 标题行高优化 */
+            /* 瘦金体风格强化 */
+            letter-spacing: 1px;
+        }
+        
+        #formal-title .section-text {
+            font-size: 18px;
+            line-height: 2.2;
+            /* 普通文案保持不变 */
+            font-family: 'Noto Serif SC', 'Source Han Serif CN', serif;
+            font-weight: 500;
+        }
+        
+        /* 3. 重阳来历页 */
+        #origin {
+            background: linear-gradient(135deg, rgba(255, 240, 220, 0.3), rgba(255, 220, 180, 0.3));
+        }
+        
+        .origin-container {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            width: 100%;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .origin-image {
+            width: 35%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* 4. 秋日诗意过渡页（茱萸绯红页） */
+        #autumn-poetry {
+            background: linear-gradient(135deg, rgba(255, 230, 200, 0.3), rgba(255, 210, 160, 0.3));
+        }
+        
+        #autumn-poetry .section-content {
+            position: relative;
+            background-color: rgba(255, 255, 255, 0.85);
+            padding: 30px 25px;
+        }
+        
+        #autumn-poetry .section-bg-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+            z-index: 0;
+            opacity: 0.3;
+        }
+        
+        #autumn-poetry .section-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        #autumn-poetry .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+        
+        #autumn-poetry .section-title {
+            font-size: 28px;
+            margin-bottom: 28px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            letter-spacing: 1px;
+        }
+        
+        #autumn-poetry .section-text {
+            font-size: 18px;
+            line-height: 2.4;
+            font-style: italic;
+            color: #6d4c41;
+            margin-bottom: 0;
+            background-color: rgba(255, 255, 255, 0.6);
+            padding: 15px;
+            border-radius: 8px;
+            /* 普通文案保持不变 */
+            font-family: 'Noto Serif SC', 'Source Han Serif CN', serif;
+            font-weight: 500;
+        }
+        
+        /* 5. 重阳诗句页 */
+        #new-poetry {
+            background: linear-gradient(135deg, rgba(255, 228, 181, 0.3), rgba(255, 160, 122, 0.3));
+        }
+        
+        #new-poetry .section-content {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #new-poetry .section-image-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.4;
+        }
+        
+        #new-poetry .section-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            margin-bottom: 0;
+        }
+        
+        #new-poetry .section-text-container {
+            position: relative;
+            z-index: 1;
+        }
+        
+        #new-poetry .poetry-lead {
+            font-size: 17px;
+            color: #6d4c41;
+            line-height: 2.3;
+            margin-bottom: 25px;
+            background-color: rgba(255, 255, 255, 0.75);
+            padding: 12px;
+            border-radius: 6px;
+            /* 普通文案保持不变 */
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 500;
+        }
+        
+        #new-poetry .classic-poetry {
+            font-style: italic;
+            color: #5d4037;
+            line-height: 2.2;
+            margin-bottom: 18px;
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            /* 普通文案保持不变 */
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 600;
+        }
+        
+        /* 6. 传统习俗过渡页 */
+        #customs-transition {
+            background: linear-gradient(135deg, rgba(255, 235, 205, 0.3), rgba(255, 180, 120, 0.3));
+        }
+        
+        #customs-transition .section-text {
+            font-size: 17px;
+            line-height: 2.3;
+            color: #5d4037;
+            /* 普通文案保持不变 */
+            font-family: 'Noto Serif SC', 'Source Han Serif CN', serif;
+            font-weight: 500;
+        }
+        
+        /* 7-8. 传统习俗页 - 修复手机端点击问题 */
+        #customs1, #customs2 {
+            background: linear-gradient(135deg, rgba(255, 235, 205, 0.3), rgba(255, 140, 0, 0.3));
+        }
+        
+        .customs-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+            width: 100%;
+        }
+        
+        .custom-item {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            padding: 18px;
+            text-align: center;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        /* 习俗标题 - 瘦金体风格 */
+        .custom-title {
+            font-size: 19px;
+            color: #c82f00;
+            margin-bottom: 12px;
+            font-weight: bold;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            font-family: 'Noto Serif SC', 'Source Han Serif CN', serif;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+        
+        .custom-text {
+            font-size: 15px;
+            color: #5d4037;
+            line-height: 1.8;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.5s ease 0.2s, transform 0.5s ease 0.2s;
+            /* 普通文案保持不变 */
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 500;
+        }
+        
+        .custom-image {
+            width: 100%;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            touch-action: manipulation; /* 优化触摸交互，确保点击有效 */
+            -webkit-tap-highlight-color: rgba(0,0,0,0.1); /* 增加点击反馈 */
+        }
+        
+        .custom-image:active {
+            transform: scale(0.98); /* 触摸时缩小，增强反馈 */
+        }
+        
+        .custom-image:hover {
+            transform: scale(1.03);
+        }
+        
+        .custom-item.text-visible .custom-title,
+        .custom-item.text-visible .custom-text {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 9. 意义延伸页 - 无标题+半透明背景 */
+        #meaning {
+            background: linear-gradient(135deg, rgba(255, 240, 210, 0.3), rgba(255, 190, 130, 0.3));
+        }
+        
+        #meaning .section-content {
+            position: relative; /* 承载绝对定位的背景 */
+            background-color: rgba(255, 255, 255, 0.85);
+            padding: 35px 25px; /* 增加内边距，弥补无标题的空白 */
+        }
+        
+        #meaning .section-bg-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+            z-index: 0;
+            opacity: 0.25; /* 稍低透明度，避免干扰文字 */
+        }
+        
+        #meaning .section-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        #meaning .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+        
+        #meaning .section-text {
+            font-size: 17px;
+            line-height: 2.3;
+            margin-bottom: 25px;
+            background-color: rgba(255, 255, 255, 0.65);
+            padding: 15px;
+            border-radius: 8px;
+            /* 普通文案保持不变 */
+            font-family: 'Noto Serif SC', 'Source Han Serif CN', serif;
+            font-weight: 500;
+        }
+        
+        #meaning .section-text:last-child {
+            margin-bottom: 0;
+        }
+        
+        /* 10. 感恩结语页 - 无标题+半透明背景 */
+        #gratitude {
+            background: linear-gradient(135deg, rgba(255, 204, 153, 0.3), rgba(255, 153, 102, 0.3));
+        }
+        
+        #gratitude .section-content {
+            position: relative; /* 承载绝对定位的背景 */
+            background-color: rgba(255, 255, 255, 0.85);
+            padding: 35px 25px; /* 增加内边距，弥补无标题的空白 */
+        }
+        
+        #gratitude .section-bg-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+            z-index: 0;
+            opacity: 0.25; /* 稍低透明度，突出感恩文字 */
+        }
+        
+        #gratitude .section-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        #gratitude .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+        
+        #gratitude .section-text {
+            font-size: 18px;
+            line-height: 1.8; /* 缩短行间距 */
+            color: #5d4037;
+            background-color: rgba(255, 255, 255, 0.65);
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            /* 普通文案保持不变 */
+            font-family: 'Noto Serif SC', 'Source Han Serif CN', serif;
+            font-weight: 500;
+        }
+        
+        #gratitude .section-text:last-child {
+            margin-bottom: 20px; /* 为小字信息留出空间 */
+        }
+        
+        /* 最后一页的小字信息 */
+        .credits {
+            font-size: 12px;
+            color: #7d5a4f;
+            line-height: 1.6;
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px dashed #d2b48c;
+            width: 80%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* 返回顶部按钮 */
+        #back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background-color: #ff7043;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            touch-action: manipulation; /* 优化触摸交互 */
+        }
+        
+        #back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* 导航按钮样式 - 已移除，保留样式用于彻底隐藏 */
+        .nav-button {
+            display: none !important;
+        }
+        
+        /* 滑动提示 - 仅在第一页显示 */
+        .swipe-hint {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #c82f00;
+            font-size: 18px; /* 增大字体 */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 15;
+            opacity: 0.8;
+            font-family: 'Noto Serif SC', serif;
+            display: none; /* 默认隐藏 */
+            font-weight: 500; /* 增加字重，更醒目 */
+        }
+        
+        .swipe-hint.active {
+            display: flex; /* 第一页激活显示 */
+        }
+        
+        .swipe-hint i {
+            font-size: 20px; /* 图标相应放大 */
+            animation: swipe 1.5s infinite;
+        }
+        
+        @keyframes swipe {
+            0% { transform: translateX(0); }
+            50% { transform: translateX(10px); }
+            100% { transform: translateX(0); }
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .section-title {
+                font-size: 22px;
+            }
+            
+            .section-text {
+                font-size: 14px;
+            }
+            
+            /* 滑动提示响应式调整 */
+            .swipe-hint {
+                font-size: 16px; /* 移动端稍小但仍清晰 */
+            }
+            
+            .swipe-hint i {
+                font-size: 18px;
+            }
+            
+            /* 1. 白鹤登场页 */
+            #crane {
+                width: 160px;
+                height: 120px;
+            }
+            
+            #crane-title {
+                font-size: 28px;
+            }
+            
+            /* 2. 正式标题页 */
+            #formal-title .section-title {
+                font-size: 26px;
+                line-height: 1.6;
+            }
+            
+            /* 3. 重阳来历页 */
+            .origin-image {
+                width: 60%;
+                margin-bottom: 15px;
+            }
+            
+            .origin-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            /* 4. 秋日诗意过渡页 */
+            #autumn-poetry .section-title {
+                font-size: 22px;
+                margin-bottom: 20px;
+            }
+            
+            #autumn-poetry .section-text {
+                font-size: 16px;
+                line-height: 2.2;
+                padding: 12px;
+            }
+            
+            /* 5. 诗句页 */
+            #new-poetry .poetry-lead {
+                font-size: 15px;
+            }
+            
+            /* 习俗区 - 移动端适配 */
+            .customs-container {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .custom-image {
+                height: 110px;
+            }
+            
+            /* 9. 意义延伸页 - 响应式 */
+            #meaning .section-content {
+                padding: 25px 15px;
+            }
+            
+            #meaning .section-text {
+                font-size: 15px;
+                line-height: 2.2;
+                padding: 12px;
+                margin-bottom: 20px;
+            }
+            
+            /* 10. 感恩结语页 - 响应式 */
+            #gratitude .section-content {
+                padding: 25px 15px;
+            }
+            
+            #gratitude .section-text {
+                font-size: 16px;
+                line-height: 1.7; /* 移动端进一步缩短行间距 */
+                padding: 15px;
+                margin-bottom: 25px;
+            }
+            
+            /* 最后一页的小字信息 - 响应式 */
+            .credits {
+                font-size: 11px;
+                width: 90%;
+            }
+        }
+    </style>
+    <!-- 引入字体 - 增加瘦金体风格的字体组合 -->
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- 引入思源宋体作为瘦金体替代方案，风格细长优雅 -->
+    <link href="https://fonts.googleapis.com/css2?family=Source+Han+Serif+CN:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="container">
+        <!-- 背景层 -->
+        <div id="background"></div>
+        
+        <!-- 滑动提示 - 仅在第一页显示 -->
+        <div class="swipe-hint active">
+            <i class="fa fa-hand-o-left" aria-hidden="true"></i>
+            左右滑动或点击浏览
+            <i class="fa fa-hand-o-right" aria-hidden="true"></i>
+        </div>
+        
+        <!-- 第一页标题 - 保留原有书法字体 -->
+        <div id="crane-title">搭乘白鹤</div>
+        
+        <!-- 内容层（共10个页面） -->
+        <div id="content">
+            <!-- 1. 白鹤登场页 -->
+            <section id="crane-intro" class="section active">
+                <!-- 仅作为白鹤展示页 -->
+            </section>
+            
+            <!-- 2. 正式标题页 -->
+            <section id="formal-title" class="section">
+                <div class="section-content">
+                    <h2 class="section-title">千年习俗传承久<br>情暖重阳爱更长</h2>
+                    <p class="section-text">一缕秋风，一壶菊酒<br>九九重阳，登高思乡<br>让我们走向历史深处<br>共探重阳节的文化长廊</p>
+                </div>
+            </section>
+            
+            <!-- 3. 重阳来历页 -->
+            <section id="origin" class="section">
+                <div class="section-content">
+                    <h2 class="section-title">重阳来历</h2>
+                    <div class="origin-container">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/efc51edf958b4da88825f2368b5ec534~tplv-a9rns2rl98-image.image?rcl=2025102810341169A47A79A1A39F93B48C&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1762223653&amp;x-signature=bAl8ECY6GvtBuQLLRnvAPzE9Q5c%3D" alt="易经太极图" class="origin-image">
+                        <p class="section-text">"九"在《易经》中为阳数，农历九月初九，"九九"两阳数相重，故曰"重阳"。</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 4. 秋日诗意过渡页（茱萸绯红页） -->
+            <section id="autumn-poetry" class="section">
+                <div class="section-content">
+                    <div class="section-bg-container">
+                        <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/d0afc20192734880a247c9959278ea39~tplv-a9rns2rl98-image.image?rcl=202510281710378DBB0B2B603677D4A7D9&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1762247439&amp;x-signature=DZDsHWA4EvwbspwGObLHsHZp%2FSA%3D" alt="秋日菊花背景" class="section-bg">
+                    </div>
+                    <div class="content-wrapper">
+                        <h2 class="section-title">重阳诗句</h2>
+                        <p class="section-text">茱萸绯红，菊花鎏金，丹枫赤焰<br>交织成一幅秋日画卷<br>撩动了人们心底的诗弦</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 5. 重阳诗句页 -->
+            <section id="new-poetry" class="section">
+                <div class="section-content">
+                    <div class="section-image-container">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/8b89fcc9d73a4ac1a05d2eb28de614e1~tplv-a9rns2rl98-image.image?rcl=2025102818342527B61F488B625AF94E93&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1762252469&amp;x-signature=MFIOYv7tq3d0NdSLIQ7hEsoloyo%3D" alt="秋日诗意" class="section-image">
+                    </div>
+                    <div class="section-text-container">
+                        <h2 class="section-title">经典诗句赏析</h2>
+                        <p class="classic-poetry">王维将乡愁揉进了一株茱萸：<br>"遥知兄弟登高处，遍插茱萸少一人。"</p>
+                        <p class="classic-poetry">杜牧将豁达浸染于满头菊英：<br>"尘世难逢开口笑，菊花须插满头归。"</p>
+                        <p class="classic-poetry">毛泽东把革命豪情淬入战地黄花：<br>"人生易老天难老，岁岁重阳。今又重阳，战地黄花分外香。"</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 6. 传统习俗过渡页 -->
+            <section id="customs-transition" class="section">
+                <div class="section-content">
+                    <h2 class="section-title">传统习俗</h2>
+                    <p class="section-text">时光流转，诗篇不朽<br>而比文字更具生命力的<br>是代代相传、绵延至今的传统习俗</p>
+                </div>
+            </section>
+            
+            <!-- 7. 传统习俗页1 - 标题分行显示 -->
+            <section id="customs1" class="section">
+                <div class="section-content">
+                    <h2 class="section-title">传统习俗<br>（点击画面查看）</h2>
+                    <div class="customs-container">
+                        <div class="custom-item">
+                            <h3 class="custom-title">登高·辞青远眺</h3>
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/cc86ca92fd3a4c9eb2a0775c9ba275b6~tplv-a9rns2rl98-image.image?rcl=20251028003623000A1D26D18C357056E6&amp;rk3s=8e244e95&amp;rrcfp=f06b921b&amp;x-expires=1764175029&amp;x-signature=HJs9gLvy43fVSsP5eaIYea43Uug%3D" alt="登高" class="custom-image">
+                            <p class="custom-text">天高云淡、共赴山峰<br>告别春夏的青翠<br>迎接秋日的丰饶</p>
+                        </div>
+                        <div class="custom-item">
+                            <h3 class="custom-title">赏菊·咏怀言志</h3>
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/287921b6cb4948fba0418927be31b2a5~tplv-a9rns2rl98-image.image?rcl=20251028003623000A1D26D18C357056E6&amp;rk3s=8e244e95&amp;rrcfp=f06b921b&amp;x-expires=1764175016&amp;x-signature=hfgy7AeYpByB%2FgW%2FmSpYXYW6YAc%3D" alt="赏菊" class="custom-image">
+                            <p class="custom-text">秋风拂过、暗香盈袖<br>赏的不仅是其千姿百态<br>更有文人的傲骨风霜</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 8. 传统习俗页2 - 标题分行显示 -->
+            <section id="customs2" class="section">
+                <div class="section-content">
+                    <h2 class="section-title">传统习俗<br>（点击画面查看）</h2>
+                    <div class="customs-container">
+                        <div class="custom-item">
+                            <h3 class="custom-title">佩萸·辟邪求吉</h3>
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/a3abdb115a55495ba2ca93c729f270b5~tplv-a9rns2rl98-image.image?rcl=20251028003623000A1D26D18C357056E6&amp;rk3s=8e244e95&amp;rrcfp=f06b921b&amp;x-expires=1764175022&amp;x-signature=XFeh0N9QsE9mL0471eTNvSdEcSc%3D" alt="佩萸" class="custom-image">
+                            <p class="custom-text">其果红艳如相思<br>其气辛烈以除瘴古<br>佩戴茱萸<br>以驱散寒邪、求百病不侵</p>
+                        </div>
+                        <div class="custom-item">
+                            <h3 class="custom-title">饮酒食糕·延寿品秋</h3>
+                            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/1ee4d4dbddda4da5a435cce66490909f~tplv-a9rns2rl98-image.image?rcl=20251028003623000A1D26D18C357056E6&amp;rk3s=8e244e95&amp;rrcfp=f06b921b&amp;x-expires=1764175037&amp;x-signature=nyIMwiTc2Y59Ub%2FpYR8xrjP5BDY%3D" alt="饮酒食糕" class="custom-image">
+                            <p class="custom-text">一块软糯的重阳糕<br>一壶醇香的菊花酒<br>寄托着对长寿的期盼<br>饱含着对未来的祝愿</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 9. 意义延伸页 - 无标题+半透明背景 -->
+            <section id="meaning" class="section">
+                <div class="section-content">
+                    <!-- 半透明背景 -->
+                    <div class="section-bg-container">
+                        <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/63ff7ab33d6b4ee7bc9ec316b974cd7f~tplv-a9rns2rl98-image.image?rcl=202510281832286126429929030F058853&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1762252352&amp;x-signature=oqXNozwkzUgEWjm%2FoQ6lVIBetIY%3D" alt="秋日山水背景" class="section-bg">
+                    </div>
+                    <!-- 文字内容 -->
+                    <div class="content-wrapper">
+                        <p class="section-text">在历史长河中<br>重阳节揉杂了多种民俗<br>被赋予新的意义</p>
+                        <p class="section-text">在民俗观念中<br>"九"是最大的数字<br>有长久长寿之意<br>寄托着对老人健康长寿的美好祝福</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 10. 感恩结语页 - 无标题+半透明背景 -->
+            <section id="gratitude" class="section">
+                <div class="section-content">
+                    <!-- 半透明背景 -->
+                    <div class="section-bg-container">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/6820fea86d9641099757627a5efeb361~tplv-a9rns2rl98-image.image?rcl=20251028183253663B0CB4593B15EBF3C9&amp;rk3s=8e244e95&amp;rrcfp=e75484ac&amp;x-expires=1762252373&amp;x-signature=wWF7uT7wtpabhFN1q%2Frq682%2FaH4%3D" alt="温暖家庭背景" class="section-bg">
+                    </div>
+                    <!-- 文字内容 -->
+                    <div class="content-wrapper">
+                        <p class="section-text">从前车马很慢<br>亲情是"父母在，不远游"的守候<br>如今我们为梦想奔赴四方<br>亲情是一份日夜不舍的牵挂</p>
+                        <p class="section-text">以感恩为舟，以陪伴为桨<br>在这个充满温情的节日里<br>别忘了对长辈道声安康<br>愿时光善待、岁月留香</p>
+                        
+                        <!-- 新增小字信息 -->
+                        <div class="credits">
+                            记者：程曼诗<br>
+                            美术：胡润志 王一宁<br>
+                            审核：周洁 张聪
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <!-- 白鹤元素 -->
+        <div id="crane"></div>
+    </div>
+    
+    <!-- 返回顶部按钮 -->
+    <div id="back-to-top">
+        <i class="fa fa-arrow-up" aria-hidden="true"></i>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const container = document.getElementById('container');
+            const background = document.getElementById('background');
+            const content = document.getElementById('content');
+            const sections = document.querySelectorAll('.section');
+            const backToTopBtn = document.getElementById('back-to-top');
+            const crane = document.getElementById('crane');
+            const craneTitle = document.getElementById('crane-title');
+            const customImages = document.querySelectorAll('.custom-image');
+            const swipeHint = document.querySelector('.swipe-hint'); // 滑动提示元素
+            
+            // 初始状态变量
+            let isDragging = false;
+            let startX = 0;
+            let currentTranslate = 0;
+            let containerWidth = container.offsetWidth;
+            let contentWidth = content.offsetWidth;
+            let maxTranslate = containerWidth - contentWidth;
+            let lastX = 0;
+            let lastTime = 0;
+            let velocity = 0;
+            let momentumID = null;
+            let craneFlew = false; // 记录白鹤是否已飞离
+            let touchStartTime = 0;
+            let touchStartX = 0;
+            const SWIPE_THRESHOLD = 50; // 滑动阈值
+            const TAP_THRESHOLD = 200; // 点击时间阈值
+            
+            // 初始化元素状态
+            function initElements() {
+                // 习俗区文字初始隐藏
+                document.querySelectorAll('.custom-item').forEach(item => {
+                    item.classList.remove('text-visible');
+                });
+                
+                // 第一页标题和白鹤的渐显动画
+                setTimeout(() => {
+                    craneTitle.classList.add('visible');
+                }, 500);
+                
+                setTimeout(() => {
+                    crane.classList.add('floating');
+                }, 1000);
+            }
+            
+            // 检查当前可见的区块并更新导航状态和滑动提示
+            function checkVisibleSections() {
+                const visibleIndex = Math.round(Math.abs(currentTranslate) / containerWidth);
+                const totalSections = sections.length;
+                
+                sections.forEach((section, index) => {
+                    if (index === visibleIndex) {
+                        section.classList.add('active');
+                    } else {
+                        section.classList.remove('active');
+                    }
+                });
+                
+                // 显示/隐藏返回顶部按钮
+                if (Math.abs(currentTranslate) > 200) {
+                    backToTopBtn.classList.add('show');
+                } else {
+                    backToTopBtn.classList.remove('show');
+                }
+                
+                // 控制滑动提示的显示/隐藏：仅在第一页显示
+                if (visibleIndex === 0) {
+                    swipeHint.classList.add('active');
+                } else {
+                    swipeHint.classList.remove('active');
+                }
+                
+                // 当离开第一页时，让白鹤飞向左上角
+                if (visibleIndex > 0 && !craneFlew) {
+                    flyAwayCrane();
+                } 
+                // 返回第一页时，让白鹤回到中央
+                else if (visibleIndex === 0 && craneFlew) {
+                    resetCranePosition();
+                }
+            }
+            
+            // 设置位置
+            function setPosition() {
+                content.style.transform = `translateX(${currentTranslate}px)`;
+                background.style.transform = `translateX(${currentTranslate * 0.5}px)`;
+            }
+            
+            // 开始拖动 - 优化触摸事件处理
+            function startDrag(e) {
+                if (momentumID) {
+                    cancelAnimationFrame(momentumID);
+                    momentumID = null;
+                }
+                
+                isDragging = true;
+                const touchEvent = e.type.includes('touch') ? e.touches[0] : e;
+                startX = touchEvent.clientX;
+                touchStartX = startX;
+                lastX = startX;
+                lastTime = performance.now();
+                touchStartTime = lastTime;
+                velocity = 0;
+                container.style.cursor = 'grabbing';
+                
+                // 仅在触摸事件中阻止默认行为，避免影响鼠标操作
+                if (e.type.includes('touch')) {
+                    e.preventDefault();
+                }
+            }
+            
+            // 拖动中
+            function drag(e) {
+                if (!isDragging) return;
+                
+                const touchEvent = e.type.includes('touch') ? e.touches[0] : e;
+                const x = touchEvent.clientX;
+                const now = performance.now();
+                
+                const dt = now - lastTime;
+                if (dt > 0) {
+                    velocity = (x - lastX) / dt;
+                }
+                
+                const diffX = x - startX;
+                currentTranslate += diffX;
+                
+                // 边界限制优化
+                if (currentTranslate > 0) {
+                    currentTranslate = Math.min(0, currentTranslate * 0.5);
+                } else if (currentTranslate < maxTranslate) {
+                    currentTranslate = Math.max(maxTranslate, maxTranslate + (currentTranslate - maxTranslate) * 0.5);
+                }
+                
+                setPosition();
+                checkVisibleSections();
+                
+                lastX = x;
+                lastTime = now;
+                startX = x; // 累积计算移动距离
+            }
+            
+            // 结束拖动 - 区分点击和滑动
+            function endDrag(e) {
+                if (!isDragging) return;
+                
+                const now = performance.now();
+                const touchEvent = e.type.includes('touch') ? (e.changedTouches && e.changedTouches[0]) : e;
+                const endX = touchEvent ? touchEvent.clientX : lastX;
+                const touchDuration = now - touchStartTime;
+                const touchDistance = Math.abs(endX - touchStartX);
+                
+                isDragging = false;
+                container.style.cursor = 'grab';
+                
+                // 判断是点击还是滑动
+                if (touchDuration < TAP_THRESHOLD && touchDistance < 10) {
+                    // 点击事件处理
+                    handleTap(e);
+                    return;
+                }
+                
+                // 滑动处理
+                if (Math.abs(velocity) > 0.3 || touchDistance > SWIPE_THRESHOLD) {
+                    // 根据滑动距离判断方向
+                    if (touchDistance > SWIPE_THRESHOLD) {
+                        if (endX > touchStartX) {
+                            // 向右滑动
+                            goToPrevSection();
+                            return;
+                        } else {
+                            // 向左滑动
+                            goToNextSection();
+                            return;
+                        }
+                    }
+                    startMomentumScroll(velocity);
+                } else {
+                    snapToSection();
+                }
+            }
+            
+            // 处理点击事件
+            function handleTap(e) {
+                // 判断点击区域是否为自定义图片
+                if (e.target.closest('.custom-image')) return;
+                
+                // 点击内容区域翻页
+                const rect = container.getBoundingClientRect();
+                const tapX = e.type.includes('touch') ? e.changedTouches[0].clientX : e.clientX;
+                const containerCenter = rect.left + rect.width / 2;
+                
+                // 点击左侧区域 -> 上一页
+                if (tapX < containerCenter) {
+                    goToPrevSection();
+                } 
+                // 点击右侧区域 -> 下一页
+                else {
+                    goToNextSection();
+                }
+            }
+            
+            // 动量滚动优化
+            function startMomentumScroll(initialVelocity) {
+                let speed = initialVelocity * 8; // 降低速度系数，更适合手机
+                const friction = 0.93; // 调整摩擦系数，使滑动更自然
+                let lastTimestamp = performance.now();
+                
+                function momentumScroll(timestamp) {
+                    const deltaTime = timestamp - lastTimestamp;
+                    lastTimestamp = timestamp;
+                    
+                    speed *= friction;
+                    currentTranslate += speed * deltaTime * 0.05;
+                    
+                    let hitBoundary = false;
+                    if (currentTranslate > 0) {
+                        currentTranslate = 0;
+                        speed = -speed * 0.3;
+                        hitBoundary = true;
+                    } else if (currentTranslate < maxTranslate) {
+                        currentTranslate = maxTranslate;
+                        speed = -speed * 0.3;
+                        hitBoundary = true;
+                    }
+                    
+                    setPosition();
+                    checkVisibleSections();
+                    
+                    if (Math.abs(speed) > 0.2 || hitBoundary) {
+                        momentumID = requestAnimationFrame(momentumScroll);
+                    } else {
+                        snapToSection();
+                        momentumID = null;
+                    }
+                }
+                
+                momentumID = requestAnimationFrame(momentumScroll);
+            }
+            
+            // 吸附到最近的区块
+            function snapToSection() {
+                const sectionWidth = containerWidth;
+                const closestSection = Math.round(Math.abs(currentTranslate) / sectionWidth) * sectionWidth;
+                const targetTranslate = -closestSection;
+                
+                // 动画时间控制，让过渡更流畅
+                const duration = 300; // 固定动画时间300ms
+                const startTranslate = currentTranslate;
+                const startTime = performance.now();
+                
+                function animateSnap(timestamp) {
+                    const elapsed = timestamp - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    // 使用easeOutQuad缓动函数，让结束更自然
+                    const easeProgress = 1 - (1 - progress) * (1 - progress);
+                    
+                    currentTranslate = startTranslate + (targetTranslate - startTranslate) * easeProgress;
+                    setPosition();
+                    checkVisibleSections();
+                    
+                    if (progress < 1) {
+                        requestAnimationFrame(animateSnap);
+                    }
+                }
+                
+                requestAnimationFrame(animateSnap);
+            }
+            
+            // 切换到上一个区块
+            function goToPrevSection() {
+                const currentIndex = Math.round(Math.abs(currentTranslate) / containerWidth);
+                if (currentIndex > 0) {
+                    currentTranslate = -currentIndex * containerWidth + containerWidth;
+                    snapToSection();
+                }
+            }
+            
+            // 切换到下一个区块
+            function goToNextSection() {
+                const currentIndex = Math.round(Math.abs(currentTranslate) / containerWidth);
+                const totalSections = sections.length;
+                
+                if (currentIndex < totalSections - 1) {
+                    currentTranslate = -currentIndex * containerWidth - containerWidth;
+                    snapToSection();
+                }
+            }
+            
+            // 返回顶部
+            function backToTop() {
+                currentTranslate = 0;
+                snapToSection();
+            }
+            
+            // 更新尺寸
+            function updateDimensions() {
+                containerWidth = container.offsetWidth;
+                contentWidth = content.offsetWidth;
+                maxTranslate = containerWidth - contentWidth;
+                // 重新定位当前页
+                const currentIndex = Math.round(Math.abs(currentTranslate) / containerWidth);
+                currentTranslate = -currentIndex * containerWidth;
+                setPosition();
+            }
+            
+            // 白鹤飞向左上角
+            function flyAwayCrane() {
+                craneFlew = true;
+                crane.classList.remove('floating');
+                crane.classList.add('fly-away');
+                craneTitle.classList.remove('visible');
+            }
+            
+            // 重置白鹤位置到中央
+            function resetCranePosition() {
+                craneFlew = false;
+                crane.classList.remove('fly-away');
+                setTimeout(() => {
+                    crane.classList.add('floating');
+                    craneTitle.classList.add('visible');
+                }, 500);
+            }
+            
+            // 点击白鹤进入下一页
+            function handleCraneClick() {
+                if (Math.round(Math.abs(currentTranslate) / containerWidth) === 0) {
+                    goToNextSection();
+                }
+            }
+            
+            // 点击习俗图片显示文字 - 兼容触摸和鼠标事件
+            function handleCustomImageInteraction(e) {
+                // 阻止事件冒泡，避免触发页面翻页
+                e.stopPropagation();
+                
+                // 触摸事件需要判断是否为点击（不是滑动）
+                if (e.type === 'touchstart') {
+                    const touch = e.touches[0];
+                    const startTime = Date.now();
+                    const startX = touch.clientX;
+                    const startY = touch.clientY;
+                    
+                    // 触摸结束时检查是否为点击
+                    const handleTouchEnd = function(endEvent) {
+                        const endTime = Date.now();
+                        const endTouch = endEvent.changedTouches[0];
+                        const endX = endTouch.clientX;
+                        const endY = endTouch.clientY;
+                        
+                        // 时间短且移动距离小视为点击
+                        if (endTime - startTime < 300 && 
+                            Math.abs(endX - startX) < 10 && 
+                            Math.abs(endY - startY) < 10) {
+                            showCustomText(e.target);
+                        }
+                        
+                        // 移除事件监听
+                        document.removeEventListener('touchend', handleTouchEnd);
+                    };
+                    
+                    document.addEventListener('touchend', handleTouchEnd);
+                } else {
+                    // 鼠标点击直接显示
+                    showCustomText(e.target);
+                }
+            }
+            
+            // 显示习俗文字
+            function showCustomText(element) {
+                const customItem = element.closest('.custom-item');
+                if (customItem && !customItem.classList.contains('text-visible')) {
+                    customItem.classList.add('text-visible');
+                }
+            }
+            
+            // 鼠标滚轮横向滚动
+            container.addEventListener('wheel', function(e) {
+                const currentIndex = Math.round(Math.abs(currentTranslate) / containerWidth);
+                
+                e.preventDefault();
+                
+                const scrollSpeed = Math.min(Math.abs(e.deltaY) * 0.8, 120) * (e.deltaY > 0 ? -1 : 1);
+                
+                currentTranslate += scrollSpeed;
+                
+                if (currentTranslate > 0) {
+                    currentTranslate = 0;
+                } else if (currentTranslate < maxTranslate) {
+                    currentTranslate = maxTranslate;
+                }
+                
+                setPosition();
+                checkVisibleSections();
+                
+                clearTimeout(this.wheelTimeout);
+                this.wheelTimeout = setTimeout(() => {
+                    snapToSection();
+                }, 150);
+            }, { passive: false });
+            
+            // 添加事件监听 - 优化触摸事件响应
+            container.addEventListener('mousedown', startDrag);
+            container.addEventListener('touchstart', startDrag, { passive: false });
+            
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('touchmove', drag, { passive: false });
+            
+            document.addEventListener('mouseup', endDrag);
+            document.addEventListener('touchend', endDrag);
+            document.addEventListener('touchcancel', endDrag);
+            
+            backToTopBtn.addEventListener('click', backToTop);
+            
+            crane.addEventListener('click', handleCraneClick);
+            
+            // 为习俗图片添加鼠标和触摸事件监听
+            customImages.forEach(img => {
+                img.addEventListener('click', handleCustomImageInteraction);
+                img.addEventListener('touchstart', handleCustomImageInteraction, { passive: false });
+            });
+            
+            // 窗口大小变化时重新计算
+            window.addEventListener('resize', updateDimensions);
+            
+            // 初始化
+            initElements();
+            updateDimensions();
+            checkVisibleSections();
+            container.style.cursor = 'grab';
+            
+            // 确保第一区块可见
+            currentTranslate = 0;
+            setPosition();
+        });
+    </script>
+
+
+</body></html>
